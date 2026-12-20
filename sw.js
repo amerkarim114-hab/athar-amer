@@ -2,7 +2,7 @@
    - الشل والبيانات: cache-first ثم الشبكة
    - صوت التلاوة (everyayah.com): cache-first من كاش الصوت
    - التنقل: لو مفيش كاش ونت واقف، رجّع index.html */
-const VERSION = 'athar-amer-v1';
+const VERSION = 'athar-amer-v3';
 const AUDIO_CACHE = 'athar-amer-audio-v1';
 const CORE = [
   './',

@@ -60,7 +60,8 @@ python3 -m http.server 8080
 
 الموقع ثابت بالكامل، ومنشور على رابطين:
 
-- **Vercel (الأساسي):** https://athar-amer.vercel.app — مشروع `athar-amer` في فريق amer-karim، منشور بـ Vercel CLI (`vercel deploy --prod`).
+- **Surge (الأساسي):** https://athar-amer.surge.sh — منشور بـ `surge ./build athar-amer.surge.sh`، والدومين مربوط على حساب amerkarimahmed114@gmail.com.
+- **Vercel:** https://athar-amer.vercel.app — مشروع `athar-amer` في فريق amer-karim، منشور بـ Vercel CLI (`vercel deploy --prod`).
 - **GitHub Pages (نسخة ثانية):** https://amerkarim114-hab.github.io/athar-amer — من إعدادات الريبو → Pages → Branch: `main` / root.
 
 ملاحظة: استيراد الريبو من داشبورد Vercel كان مرفوضًا («You need to add a Login Connection to your GitHub account first»)، فالنشر تم عبر CLI بتسجيل دخول بالجهاز (device flow) — لا يحتاج ربط GitHub.
