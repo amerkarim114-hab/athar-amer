@@ -58,10 +58,12 @@ python3 -m http.server 8080
 
 ## النشر
 
-الموقع ثابت بالكامل:
+الموقع ثابت بالكامل، ومنشور على رابطين:
 
-- **GitHub Pages:** من إعدادات الريبو → Pages → Branch: `main` / root.
-- **Vercel:** استيراد الريبو كما هو، بدون framework ولا build command.
+- **Vercel (الأساسي):** https://athar-amer.vercel.app — مشروع `athar-amer` في فريق amer-karim، منشور بـ Vercel CLI (`vercel deploy --prod`).
+- **GitHub Pages (نسخة ثانية):** https://amerkarim114-hab.github.io/athar-amer — من إعدادات الريبو → Pages → Branch: `main` / root.
+
+ملاحظة: استيراد الريبو من داشبورد Vercel كان مرفوضًا («You need to add a Login Connection to your GitHub account first»)، فالنشر تم عبر CLI بتسجيل دخول بالجهاز (device flow) — لا يحتاج ربط GitHub.
 
 ## الأوفلاين
 
