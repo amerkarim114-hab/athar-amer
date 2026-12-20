@@ -160,13 +160,13 @@
     var now = new Date();
     var diff = Math.max(0, np.at - now);
     var h = Math.floor(diff / 36e5), m = Math.floor((diff % 36e5) / 6e4);
-    var label = (h > 0 ? toAr(h) + ' س ' : '') + toAr(m) + ' د';
+    var label = (h > 0 ? toAr(h) + ' س\n' : '') + toAr(m) + ' د';
     var t = prayerTimesFor(now);
     var prev = null;
     P_ORDER.forEach(function (k) { if (k !== 'sunrise' && t[k] <= now) prev = k; });
     var total = np.at - (prev ? t[prev] : np.at - 6 * 36e5);
     var frac = total > 0 ? Math.min(1, Math.max(0, (now - (np.at - total)) / total)) : 0;
-    ['#pcLeft', '#phLeft'].forEach(function (s) { var el = $(s); if (el) el.textContent = label; });
+    ['#pcLeft', '#phLeft'].forEach(function (s) { var el = $(s); if (el) { el.textContent = label; el.style.whiteSpace = 'pre-line'; } });
     ['#pcArc', '#phArc'].forEach(function (s) {
       var el = $(s); if (!el) return;
       el.style.strokeDashoffset = String(263.9 * (1 - frac));
@@ -492,7 +492,7 @@
       return '<div class="dh' + (isDone ? ' done' : '') + '" data-item="' + id + '">' +
         '<div class="txt">' + esc(it.t) + '</div>' +
         '<div class="meta"><span class="ref">' + esc(cat.ref) + '</span>' +
-        '<span class="cnt"><b>' + toAr(c) + ' / ' + toAr(it.r) + '</b>' +
+        '<span class="cnt"><b>' + toAr(c) + ' من ' + toAr(it.r) + '</b>' +
         '<button class="tap" data-tap="' + id + '" data-max="' + it.r + '" aria-label="عدّ">✓</button></span></div></div>';
     }).join('');
     $('#adhList').innerHTML = html;

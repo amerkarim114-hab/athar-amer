@@ -56,7 +56,7 @@ header.top{position:fixed;top:0;left:0;right:0;height:calc(var(--head-h) + env(s
 .hijri{font-size:.72rem;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);padding:5px 10px;border-radius:999px;white-space:nowrap}
 
 /* ============ layout ============ */
-main{padding:calc(var(--head-h) + env(safe-area-inset-top,0px) + 8px) 14px calc(var(--nav-h) + 18px);max-width:720px;margin:0 auto}
+main{padding:calc(var(--head-h) + env(safe-area-inset-top,0px) + 8px) 14px calc(var(--nav-h) + 34px);max-width:720px;margin:0 auto}
 .screen{display:none;animation:fade .28s ease}
 .screen.on{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -84,11 +84,11 @@ main{padding:calc(var(--head-h) + env(safe-area-inset-top,0px) + 8px) 14px calc(
 
 /* ============ prayer countdown ============ */
 .pc{display:flex;align-items:center;gap:16px;margin-top:14px}
-.pc-ring{position:relative;width:96px;height:96px;flex:0 0 96px}
+.pc-ring{position:relative;width:104px;height:104px;flex:0 0 104px}
 .pc-ring svg{transform:rotate(-90deg)}
 .pc-ring .val{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.1}
-.pc-ring .val b{font-size:1.05rem;display:block;color:var(--bronze-2)}
-.pc-ring .val span{font-size:.6rem;color:var(--ink-faint)}
+.pc-ring .val b{font-size:.74rem;line-height:1.3;display:block;color:var(--bronze-2);max-width:74px;text-align:center;white-space:normal;font-variant-numeric:tabular-nums}
+.pc-ring .val span{font-size:.55rem;color:var(--ink-faint);display:block;margin-top:2px}
 .pc-info{flex:1;min-width:0}
 .pc-info .n{font-size:1.18rem;font-weight:700}
 .pc-info .t{font-size:1.5rem;color:var(--bronze-2);letter-spacing:1px;font-variant-numeric:tabular-nums}
