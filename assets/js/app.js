@@ -119,7 +119,7 @@
     $('#phCity').textContent = cityLabel;
     $('#phDate').textContent = greg();
     $('#phHijri').textContent = hijri();
-    $('#phNext').textContent = 'الصلاة القادمة: ' + P_NAMES[np.key];
+    $('#phNext').textContent = 'الصلاة القادمة: ' + P_NAMES[np.key] + (np.today ? '' : ' (غداً)');
     $('#phNextTime').textContent = hhmm(np.at);
     var rows = '';
     P_ORDER.forEach(function (k) {
@@ -802,7 +802,7 @@
   function boot() {
     var ht = $('#hijriTop'); if (ht) ht.textContent = hijri();
     var sp = $('#splash');
-    if (sp) { setTimeout(function () { sp.classList.add('hide'); setTimeout(function () { sp.remove(); }, 700); }, 1500); sp.addEventListener('click', function () { sp.classList.add('hide'); }); }
+    if (sp) { setTimeout(function () { sp.classList.add('hide'); setTimeout(function () { sp.remove(); }, 700); }, 1100); sp.addEventListener('click', function () { sp.classList.add('hide'); }); }
     var ab = $('#abVer'); if (ab) ab.textContent = VERSION;
     loadIndex().then(function () { renderKhatma(); renderSurahs(); }).catch(function () {});
     renderDayDhikr();
