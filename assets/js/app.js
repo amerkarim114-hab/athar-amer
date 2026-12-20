@@ -360,7 +360,7 @@
   /* ---------------- recitation (Mishary Alafasy) ---------------- */
   var AU_BASE = 'https://everyayah.com/data/Alafasy_128kbps/';
   var FULL_BASE = 'https://server8.mp3quran.net/afs/';
-  var AUDIO_CACHE_NAME = 'athar-amer-audio-v1';
+  var AUDIO_CACHE_NAME = 'athar-amer-audio-v2';
   var AU = { n: 1, a: 1, mode: null, repeat: false, speed: 1, playing: false, count: 0 };
   var player = document.getElementById('player');
 

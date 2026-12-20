@@ -2,8 +2,8 @@
    - الشل والبيانات: cache-first ثم الشبكة
    - صوت التلاوة (everyayah.com): cache-first من كاش الصوت
    - التنقل: لو مفيش كاش ونت واقف، رجّع index.html */
-const VERSION = 'athar-amer-v4';
-const AUDIO_CACHE = 'athar-amer-audio-v1';
+const VERSION = 'athar-amer-v5';
+const AUDIO_CACHE = 'athar-amer-audio-v2';
 const CORE = [
   './',
   './index.html',
@@ -51,13 +51,23 @@ self.addEventListener('fetch', (e) => {
 
   // audio: everyayah.com
   if (url.hostname.endsWith('everyayah.com') || url.hostname.endsWith('mp3quran.net')) {
+    // طلبات المدى (Range) من مشغّل الصوت متتخزّنش: بتتخزّن فاضية وتكسر التشغيل
+    if (req.headers.has('range')) {
+      e.respondWith(fetch(req).catch(() => caches.match(req).then((h) => h || new Response('', { status: 504, statusText: 'offline' }))));
+      return;
+    }
     e.respondWith(
-      caches.open(AUDIO_CACHE).then((c) =>
-        c.match(req).then((hit) => hit || fetch(req).then((res) => {
-          if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone());
+      caches.open(AUDIO_CACHE).then(async (c) => {
+        const hit = await c.match(req);
+        if (hit) return hit;
+        try {
+          const res = await fetch(req);
+          if (res && res.ok && !res.headers.get('content-range')) c.put(req, res.clone());
           return res;
-        }).catch(() => new Response('', { status: 504, statusText: 'offline' })))
-      )
+        } catch (err) {
+          return new Response('', { status: 504, statusText: 'offline' });
+        }
+      })
     );
     return;
   }
