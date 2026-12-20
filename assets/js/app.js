@@ -359,10 +359,14 @@
 
   /* ---------------- recitation (Mishary Alafasy) ---------------- */
   var AU_BASE = 'https://everyayah.com/data/Alafasy_128kbps/';
+  var FULL_BASE = 'https://server8.mp3quran.net/afs/';
+  var AUDIO_CACHE_NAME = 'athar-amer-audio-v1';
   var AU = { n: 1, a: 1, mode: null, repeat: false, speed: 1, playing: false, count: 0 };
   var player = document.getElementById('player');
 
   function auUrl(n, a) { return AU_BASE + pad(n, 3) + pad(a, 3) + '.mp3'; }
+  function fullUrl(n) { return FULL_BASE + pad(n, 3) + '.mp3'; }
+  function mmss(t) { if (!isFinite(t)) return '٠:٠٠'; var m = Math.floor(t / 60), sec = Math.floor(t % 60); return toAr(m) + ':' + (sec < 10 ? '٠' : '') + toAr(sec); }
   function auState(msg, isErr) {
     var el = $('#auState'); if (!el) return;
     el.textContent = msg; el.classList.toggle('err', !!isErr);
@@ -374,18 +378,29 @@
       if (el) { var r = el.getBoundingClientRect(); if (r.top < 120 || r.bottom > window.innerHeight - 120) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     }
   }
+  function auErr(err) {
+    if (err && err.name === 'NotAllowedError') auState('اضغط زر التشغيل مرة تانية');
+    else if (!navigator.onLine) auState('مفيش إنترنت. السور اللي سمعتها قبل كده بس هي اللي هتشتغل.', true);
+    else auState('مش قادر أجيب التلاوة — المصدر مش متاح دلوقتي. باقي الموقع شغال عادي.', true);
+  }
   function auPlay(n, a, mode) {
     if (!player) return;
     AU.n = n; AU.a = a; AU.mode = mode || 'ayah';
     player.playbackRate = AU.speed;
+    var prog = $('#auProg');
+    if (AU.mode === 'full') {
+      player.src = fullUrl(n);
+      $$('#rdAyahs .ayah').forEach(function (el) { el.classList.remove('play'); });
+      if (prog) { prog.style.display = 'block'; prog.querySelector('i').style.width = '0'; }
+      auState('بيحمّل السورة كاملة…');
+      var pf = player.play(); if (pf && pf.catch) pf.catch(auErr);
+      return;
+    }
+    if (prog) prog.style.display = 'none';
     player.src = auUrl(n, a);
     auState('بيحمّل الآية ' + toAr(a) + '…');
     var pr = player.play();
-    if (pr && pr.catch) pr.catch(function (err) {
-      if (err && err.name === 'NotAllowedError') auState('اضغط زر التشغيل مرة تانية');
-      else if (!navigator.onLine) auState('مفيش إنترنت. السور اللي سمعتها قبل كده بس هي اللي هتشتغل.', true);
-      else auState('مش قادر أجيب التلاوة — المصدر مش متاح دلوقتي. باقي الموقع شغال عادي.', true);
-    });
+    if (pr && pr.catch) pr.catch(auErr);
     auHighlight(a, true);
   }
   function auStop(msg) {
@@ -398,7 +413,15 @@
   function auPlayBtnLabel() { var b = $('#auPlay'); if (b) b.textContent = AU.playing ? '⏸' : '▶'; }
 
   if (player) {
-    player.addEventListener('playing', function () { AU.playing = true; auPlayBtnLabel(); auState('بيتلا ' + toAr(AU.a) + ' — العفاسي'); });
+    player.addEventListener('playing', function () { AU.playing = true; auPlayBtnLabel();
+      auState(AU.mode === 'full' ? 'السورة كاملة — العفاسي' : 'بيتلا ' + toAr(AU.a) + ' — العفاسي'); });
+    player.addEventListener('timeupdate', function () {
+      if (AU.mode !== 'full') return;
+      var d = player.duration, t = player.currentTime;
+      var prog = $('#auProg');
+      if (prog && d) prog.querySelector('i').style.width = Math.round(t / d * 100) + '%';
+      if (d) auState(mmss(t) + ' / ' + mmss(d) + ' — السورة كاملة');
+    });
     player.addEventListener('pause', function () { AU.playing = false; auPlayBtnLabel(); });
     player.addEventListener('ended', function () {
       if (AU.repeat) { auPlay(AU.n, AU.a, AU.mode); return; }
@@ -414,7 +437,7 @@
     if (AU.playing) { player.pause(); return; }
     auPlay(AU.n, AU.a, AU.mode || 'ayah');
   });
-  if ($('#auSurah')) $('#auSurah').addEventListener('click', function () { auPlay(rdN, 1, 'surah'); });
+  if ($('#auSurah')) $('#auSurah').addEventListener('click', function () { auPlay(rdN, 1, 'full'); });
   if ($('#auAyah')) $('#auAyah').addEventListener('click', function () { auPlay(rdN, AU.a || 1, 'ayah'); });
   if ($('#auNext')) $('#auNext').addEventListener('click', function () {
     var nxt = Math.min(AU.count || 1, AU.a + 1); auPlay(AU.n, nxt, AU.mode || 'ayah');
@@ -431,30 +454,45 @@
   });
   if ($('#auSave')) $('#auSave').addEventListener('click', function () {
     if (!('caches' in window)) { toast('المتصفح مش بيدعم التخزين'); return; }
-    var n = rdN, total = AU.count || 1, i = 1;
+    var n = rdN, url = fullUrl(n);
     var bar = $('#auSaveBar'), fill = bar ? bar.querySelector('i') : null;
-    if (bar) bar.style.display = 'block';
-    $('#auSave').disabled = true;
-    caches.open('athar-amer-audio-v1').then(function (cache) {
-      function step() {
-        if (i > total) {
-          $('#auSave').disabled = false; $('#auSave').textContent = 'تحميل الصوت';
-          auState('صوت السورة اتحفظ أوفلاين ✓'); toast('صوت السورة جاهز أوفلاين');
-          if (bar) setTimeout(function () { bar.style.display = 'none'; }, 1200);
-          return;
-        }
-        var batch = [];
-        for (var k = 0; k < 4 && i <= total; k++, i++) batch.push(auUrl(n, i));
-        Promise.all(batch.map(function (u) {
-          return cache.match(u).then(function (hit) { return hit ? null : cache.add(u).catch(function () {}); });
-        })).then(function () {
-          if (fill) fill.style.width = Math.round((Math.min(i - 1, total) / total) * 100) + '%';
-          $('#auSave').textContent = toAr(Math.min(i - 1, total)) + ' / ' + toAr(total);
-          setTimeout(step, 100);
+    if (bar) { bar.style.display = 'block'; if (fill) fill.style.width = '0'; }
+    $('#auSave').disabled = true; $('#auSave').textContent = 'بنزّل…';
+    caches.open(AUDIO_CACHE_NAME).then(function (cache) {
+      return cache.match(url).then(function (hit) {
+        if (hit) return 'done';
+        return fetch(url, { mode: 'cors' }).then(function (res) {
+          if (!res.ok) throw new Error('bad ' + res.status);
+          var total = +res.headers.get('content-length') || 0;
+          var reader = (res.body && res.body.getReader) ? res.body.getReader() : null;
+          if (!reader) return cache.add(url).then(function () { return 'done'; });
+          var chunks = [], got = 0;
+          function pump() {
+            return reader.read().then(function (r) {
+              if (r.done) {
+                var blob = new Blob(chunks, { type: 'audio/mpeg' });
+                return cache.put(url, new Response(blob, { headers: { 'Content-Type': 'audio/mpeg', 'Content-Length': String(blob.size) } })).then(function () { return 'done'; });
+              }
+              chunks.push(r.value); got += r.value.length;
+              if (total) {
+                if (fill) fill.style.width = Math.round(got / total * 100) + '%';
+                $('#auSave').textContent = toAr(Math.round(got / total * 100)) + '٪';
+              }
+              return pump();
+            });
+          }
+          return pump();
         });
-      }
-      step();
-    }).catch(function () { toast('مش قادر أحفظ الصوت'); $('#auSave').disabled = false; });
+      });
+    }).then(function () {
+      $('#auSave').disabled = false; $('#auSave').textContent = 'تحميل السورة';
+      auState('السورة اتحفظت أوفلاين ✓'); toast('السورة كاملة جاهزة أوفلاين');
+      if (bar) setTimeout(function () { bar.style.display = 'none'; }, 1400);
+    }).catch(function () {
+      $('#auSave').disabled = false; $('#auSave').textContent = 'تحميل السورة';
+      if (bar) bar.style.display = 'none';
+      toast(navigator.onLine ? 'مش قادر أحفظ السورة — جرّب تاني' : 'محتاج إنترنت عشان تحمّل السورة');
+    });
   });
   document.addEventListener('click', function (e) {
     var ay = e.target.closest('#rdAyahs .ayah');

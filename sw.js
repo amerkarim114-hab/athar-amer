@@ -2,7 +2,7 @@
    - الشل والبيانات: cache-first ثم الشبكة
    - صوت التلاوة (everyayah.com): cache-first من كاش الصوت
    - التنقل: لو مفيش كاش ونت واقف، رجّع index.html */
-const VERSION = 'athar-amer-v3';
+const VERSION = 'athar-amer-v4';
 const AUDIO_CACHE = 'athar-amer-audio-v1';
 const CORE = [
   './',
@@ -16,8 +16,8 @@ const CORE = [
   './assets/data/adhkar.json',
   './assets/data/dua.json',
   './assets/data/seerah.json',
-  './assets/img/amer.jpg',
-  './assets/img/portrait.jpg',
+  './assets/img/hero.jpg',
+  './assets/img/avatar.jpg',
   './assets/img/icon-192.png',
   './assets/img/icon-512.png',
   './assets/img/icon-180.png',
@@ -50,7 +50,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
 
   // audio: everyayah.com
-  if (url.hostname.endsWith('everyayah.com')) {
+  if (url.hostname.endsWith('everyayah.com') || url.hostname.endsWith('mp3quran.net')) {
     e.respondWith(
       caches.open(AUDIO_CACHE).then((c) =>
         c.match(req).then((hit) => hit || fetch(req).then((res) => {
