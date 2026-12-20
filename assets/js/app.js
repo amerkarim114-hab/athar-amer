@@ -381,7 +381,11 @@
     player.src = auUrl(n, a);
     auState('بيحمّل الآية ' + toAr(a) + '…');
     var pr = player.play();
-    if (pr && pr.catch) pr.catch(function () { auState('التلاوة محتاجة إنترنت أول مرة. باقي الموقع شغال عادي.', true); });
+    if (pr && pr.catch) pr.catch(function (err) {
+      if (err && err.name === 'NotAllowedError') auState('اضغط زر التشغيل مرة تانية');
+      else if (!navigator.onLine) auState('مفيش إنترنت. السور اللي سمعتها قبل كده بس هي اللي هتشتغل.', true);
+      else auState('مش قادر أجيب التلاوة — المصدر مش متاح دلوقتي. باقي الموقع شغال عادي.', true);
+    });
     auHighlight(a, true);
   }
   function auStop(msg) {
@@ -402,7 +406,8 @@
       AU.playing = false; auPlayBtnLabel(); auState('خلصت السورة ✓');
     });
     player.addEventListener('error', function () {
-      auState('مش قادر أجيب التلاوة — يمكن النت واقف أو المصدر مش متاح. باقي الموقع شغال عادي.', true);
+      if (!navigator.onLine) auState('مفيش إنترنت. السور اللي سمعتها قبل كده بس هي اللي هتشتغل.', true);
+      else auState('مش قادر أجيب التلاوة — يمكن المصدر مش متاح. باقي الموقع شغال عادي.', true);
     });
   }
   if ($('#auPlay')) $('#auPlay').addEventListener('click', function () {
